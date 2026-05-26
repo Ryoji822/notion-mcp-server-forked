@@ -282,7 +282,8 @@ export class MCPProxy {
     if (notionToken) {
       return {
         'Authorization': `Bearer ${notionToken}`,
-        'Notion-Version': '2025-09-03'
+        // Allow NOTION_VERSION env override; fall back to the version this fork was built against.
+        'Notion-Version': process.env.NOTION_VERSION || '2025-09-03'
       }
     }
 

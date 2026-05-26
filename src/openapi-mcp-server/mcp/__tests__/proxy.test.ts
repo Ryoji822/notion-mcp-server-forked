@@ -421,6 +421,43 @@ describe('MCPProxy', () => {
         expect.anything(),
       )
     })
+
+    it('should honor NOTION_VERSION env when set alongside NOTION_TOKEN', () => {
+      delete process.env.OPENAPI_MCP_HEADERS
+      process.env.NOTION_TOKEN = 'ntn_test_token_123'
+      process.env.NOTION_VERSION = '2026-03-11'
+
+      try {
+        const proxy = new MCPProxy('test-proxy', mockOpenApiSpec)
+        expect(HttpClient).toHaveBeenCalledWith(
+          expect.objectContaining({
+            headers: {
+              'Authorization': 'Bearer ntn_test_token_123',
+              'Notion-Version': '2026-03-11',
+            },
+          }),
+          expect.anything(),
+        )
+      } finally {
+        delete process.env.NOTION_VERSION
+      }
+    })
+
+    it('should fall back to default Notion-Version when NOTION_VERSION env is unset', () => {
+      delete process.env.OPENAPI_MCP_HEADERS
+      delete process.env.NOTION_VERSION
+      process.env.NOTION_TOKEN = 'ntn_test_token_123'
+
+      const proxy = new MCPProxy('test-proxy', mockOpenApiSpec)
+      expect(HttpClient).toHaveBeenCalledWith(
+        expect.objectContaining({
+          headers: expect.objectContaining({
+            'Notion-Version': '2025-09-03',
+          }),
+        }),
+        expect.anything(),
+      )
+    })
   })
   describe('connect', () => {
     it('should connect to transport', async () => {
